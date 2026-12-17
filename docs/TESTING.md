@@ -12,4 +12,17 @@ The compatibility runs used the [PR #13 build](https://github.com/MistrCech/valh
 
 Filling each station normally produced no drops. With refunds disabled, the extra item disappeared. With refunds enabled, it dropped and retained the cheated flag where the request supplied one. Invalid items and requests from the owner produced no refunds. Refunds stopped at five items per fill and a request six seconds after filling produced no drop.
 
-Player-owned stations, including those in player-hosted games, still need testing. The probe simulated late requests. It did not reproduce the timing of real players clicking over a network.
+## Player-owned stations
+
+A headless Valheim 1.0.32 client joined a private dedicated server over Steam on localhost. The client owned each station throughout the test. A server probe verified ownership and routed the normal fill requests and eight immediate extras to the client. The server ran neither StationRefund nor Valheim Serverside Simulations.
+
+| Station | Input | Requests to fill | Drops without StationRefund | Drops with StationRefund on the client |
+| --- | --- | ---: | ---: | ---: |
+| Oven | LoxPieUncooked | 4 | 0 | 5 |
+| Iron cooking station | SerpentMeat | 5 | 0 | 5 |
+| Fermenter | MeadBaseHealthMinor | 1 | 0 | 5 |
+| Fire pit | Wood | 9 | 0 | 5 |
+
+Filling produced no drops. With StationRefund 1.0.0 at its defaults, the client counted `1, 2, 3, 4, 5, 5, 5, 5` single-item drops after successive extras at each station. A separate full oven dropped nothing for its first extra request 6.245 seconds later, outside the five-second window.
+
+The server generated the requests. These runs did not test a second player's inventory, manual clicks or a player-hosted world.
