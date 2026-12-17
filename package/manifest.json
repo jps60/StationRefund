@@ -1,0 +1,8 @@
+{
+  "name": "StationRefund",
+  "author": "Swiftfingers",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/jps60/StationRefund",
+  "description": "Get food and fuel back when another player beats you to the last slot. Drops late items in front of full cooking stations, ovens, fermenters and fires.",
+  "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"]
+}
