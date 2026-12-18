@@ -12,6 +12,12 @@ The compatibility runs used the [PR #13 build](https://github.com/MistrCech/valh
 
 Filling each station normally produced no drops. With refunds disabled, the extra item disappeared. With refunds enabled, it dropped and retained the cheated flag where the request supplied one. Invalid items and requests from the owner produced no refunds. Refunds stopped at five items per fill and a request six seconds after filling produced no drop.
 
+## Refund messages (unreleased)
+
+On Valheim 1.0.32, a private server probe traced the four-argument overload of `ZRoutedRpc.InvokeRoutedRPC` during two standalone runs. Both passed 60/60 checks with 35 drops and zero exceptions. With `[Debug] ShowRefundMessages` off, the probe saw no `ShowMessage` calls. With it on, each drop produced one top-left message to peer 424242. None targeted peer 0.
+
+A muted headless client without StationRefund joined the private server. The server probe filled an oven and simulated one extra request using that client's peer ID. The client's top-left HUD text read ?StationRefund saved Unbaked Lox Pie from the Stone Oven?.
+
 ## Player-owned stations
 
 A headless Valheim 1.0.32 client joined a private dedicated server over Steam on localhost. The client owned each station throughout the test. A server probe verified ownership and routed the normal fill requests and eight immediate extras to the client. The server ran neither StationRefund nor Valheim Serverside Simulations.

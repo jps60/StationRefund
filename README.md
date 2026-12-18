@@ -28,6 +28,8 @@ After the first run, open `BepInEx/config/swiftfingers.valheim.stationrefund.cfg
 | `WindowSeconds` | `5` | How long to accept late requests after a station fills (0.5 to 30 seconds). |
 | `MaxPerFill` | `5` | How many items one station can return each time it fills (1 to 50). |
 
+Under `[Debug]`, set `ShowRefundMessages = true` on the computer controlling the station to show a top-left message only to the player whose item StationRefund dropped. This defaults to `false`. The player can see the message without installing the mod.
+
 ## Compatibility
 
 If your build of [Valheim Serverside Simulations](https://github.com/MistrCech/valheim-serverside) includes [the same fix](https://github.com/MistrCech/valheim-serverside/pull/13) and its `[Fixes] StationRefund` setting is on, that mod handles refunds for the stations it covers. You get one item back. Turn its setting off and StationRefund handles refunds again.

@@ -48,6 +48,7 @@ public sealed class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> Enabled = null!;
     internal static ConfigEntry<float> WindowSeconds = null!;
     internal static ConfigEntry<int> MaxPerFill = null!;
+    internal static ConfigEntry<bool> ShowRefundMessages = null!;
     private Harmony? _harmony;
 
     private void Awake()
@@ -59,6 +60,8 @@ public sealed class Plugin : BaseUnityPlugin
             new ConfigDescription("How long after a station fills up a late item is still given back.", new AcceptableValueRange<float>(0.5f, 30f)));
         MaxPerFill = Config.Bind("General", "MaxPerFill", 5,
             new ConfigDescription("The most items given back for one station each time it fills up.", new AcceptableValueRange<int>(1, 50)));
+        ShowRefundMessages = Config.Bind("Debug", "ShowRefundMessages", false,
+            "Show a top-left message only to the player whose item this game drops in front of a full station.");
         _harmony = Harmony.CreateAndPatchAll(typeof(Patches), PluginId);
         Logger.LogInfo($"{PluginName} {PluginVersion} loaded.");
     }
@@ -162,6 +165,31 @@ internal static class Patches
             body.linearVelocity = forward * force;
         }
         Plugin.Log.LogInfo($"{prefab.name} from {sender} found {Utils.GetPrefabName(station.gameObject)} at {station.transform.position} full; dropped it in front of it.");
+        if (Plugin.ShowRefundMessages.Value && sender != ZRoutedRpc.Everybody)
+        {
+            string stationName = station switch
+            {
+                CookingStation cooker => cooker.m_name,
+                Fermenter fermenter => fermenter.m_name,
+                Fireplace fire => fire.m_name,
+                _ => Utils.GetPrefabName(station.gameObject)
+            };
+            // Leave localization keys intact for the recipient's MessageHud.
+            string itemName = drop ? drop.m_itemData.m_shared.m_name : prefab.name;
+            string text = $"StationRefund saved {itemName} from the {stationName}";
+            const MessageHud.MessageType type = MessageHud.MessageType.TopLeft;
+            if (sender == ZDOMan.GetSessionID())
+            {
+                if (MessageHud.instance)
+                {
+                    MessageHud.instance.ShowMessage(type, text);
+                }
+            }
+            else
+            {
+                ZRoutedRpc.instance?.InvokeRoutedRPC(sender, "ShowMessage", (int)type, text);
+            }
+        }
     }
 
     // Where the player is. A dedicated server knows each connection's reference position; a player's game hosting
