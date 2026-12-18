@@ -131,7 +131,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          if gh release view "$RELEASE_TAG" > /dev/null; then
+          # A locally tested build can be staged as a release draft before tagging.
+          # Verify its pinned bytes instead of replacing it with a runner rebuild.
+          checksum="releases/$RELEASE_TAG.sha256"
+          if [[ -f "$checksum" ]]; then
+            release=$(gh api "repos/$GH_REPO/releases?per_page=100" | jq -e --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag)')
+            asset=$(jq -er --arg file "${PACKAGE_ARCHIVE##*/}" '.assets[] | select(.name == $file) | .id' <<< "$release")
+            gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$asset" > "$PACKAGE_ARCHIVE"
+            sha256sum --check "$checksum"
+            if [[ $(jq -r .draft <<< "$release") == true ]]; then
+              gh api --method PATCH "repos/$GH_REPO/releases/$(jq -r .id <<< "$release")" -F draft=false --silent
+            fi
+          elif gh release view "$RELEASE_TAG" > /dev/null; then
             gh release upload "$RELEASE_TAG" "$PACKAGE_ARCHIVE" --clobber
           else
             gh release create "$RELEASE_TAG" "$PACKAGE_ARCHIVE" \
@@ -143,6 +154,8 @@ jobs:
 
       - name: Publish to Thunderstore
         env:
+          # tcli 0.2.4 targets .NET 7. Use the installed .NET 8 runtime.
+          DOTNET_ROLL_FORWARD: Major
           TCLI_AUTH_TOKEN: ${{ secrets.TCLI_AUTH_TOKEN }}
           THUNDERSTORE_NAMESPACE: ${{ vars.THUNDERSTORE_NAMESPACE }}
         run: |
