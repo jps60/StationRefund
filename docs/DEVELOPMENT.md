@@ -98,3 +98,7 @@ and validates that tag before publishing; the tag is never moved.
 If Thunderstore publishing fails, the ZIP remains on the GitHub release.
 Correct credentials or settings and rerun the failed job. If the version is
 already published on Thunderstore, release a new version.
+
+## Nexus Mods
+
+Listing: https://www.nexusmods.com/valheim/mods/5185 (mod ID 5185). The 1.0.0 main file is file ID 29380. Upload later versions as updates to that main file through the Nexus API.
